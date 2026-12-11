@@ -5,6 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import io
 import json
 from pathlib import Path
+import secrets
 from threading import Thread
 from urllib.parse import parse_qs, urlsplit
 
@@ -20,6 +21,7 @@ def main():
                   'СуммаДокумента': str(Decimal(row['due_kop']) / 100)} for row in source]
     pages, sent = [], []
     example = {}
+    fixture_token = secrets.token_urlsafe(24)
 
     class Fixture(BaseHTTPRequestHandler):
         def reply(self, body):
@@ -48,7 +50,7 @@ def main():
         def do_POST(self):
             if self.path != '/v4/spreadsheets/synthetic_book:batchUpdate':
                 return self.send_error(404)
-            if self.headers.get('Authorization') != 'Bearer local-demo':
+            if not secrets.compare_digest(self.headers.get('Authorization',''), f'Bearer {fixture_token}'):
                 return self.send_error(401)
             payload = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
             sent.append(payload)
@@ -63,7 +65,7 @@ def main():
             invoices, calls = invoices_csv(root+quote(ODATA_PATH), list(documents[0]), {})
             assert list(csv.DictReader(io.StringIO(invoices))) == source
             result, request = reconcile_snapshot(invoices, OUT/'payments.csv',
-                'http://n8n:5678/webhook/invoice-match', OUT, 'synthetic_book', 7074, root, 'local-demo')
+                'http://n8n:5678/webhook/invoice-match', OUT, 'synthetic_book', 7074, root, fixture_token)
         finally:
             server.shutdown()
             thread.join()
