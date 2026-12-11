@@ -63,9 +63,9 @@
 
 ~~~powershell
 $env:LAB_PASSWORD = [Guid]::NewGuid().ToString("N")
-docker compose -f compose.yaml -f compose.live.yaml up -d --wait --build
+docker compose -p invoice-lab-live -f compose.yaml -f compose.live.yaml up -d --wait --build
 python integrations.py --odata-url "https://1c.example.com/accounting/odata/standard.odata/Document_СчетНаОплатуПокупателю" --payments out/payments.csv --fields Number Контрагент_Key СуммаДокумента --map map.json --sheet SPREADSHEET_ID --tab 7074
-docker compose -f compose.yaml -f compose.live.yaml down
+docker compose -p invoice-lab-live -f compose.yaml -f compose.live.yaml down
 ~~~
 
 Стандартный локальный прогон ниже запускается без аккаунта 1С и Google. Репозиторий содержит только синтетические данные. Длительность чтения 1С и записи Google Таблиц производственный SLA не характеризует.
