@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_DB: reconcile
       POSTGRES_USER: lab
-      POSTGRES_PASSWORD: ${LAB_PASSWORD:?Use run.ps1}
+      POSTGRES_PASSWORD: ${LAB_PASSWORD:?}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U lab -d reconcile"]
       interval: 2s
@@ -23,7 +23,7 @@ services:
       PGHOST: postgres
       PGDATABASE: reconcile
       PGUSER: lab
-      PGPASSWORD: ${LAB_PASSWORD:?Use run.ps1}
+      PGPASSWORD: ${LAB_PASSWORD:?}
     volumes:
       - ./out:/out
     healthcheck:
