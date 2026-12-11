@@ -1,0 +1,163 @@
+{
+  "id": "invoiceLabFlow01",
+  "name": "Счета и платежи • сверка выписки",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "26000000-91a2-49fe-abad-000000000001",
+      "name": "Выписка и счета",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "invoice-match",
+        "responseMode": "lastNode",
+        "responseData": "firstEntryJson",
+        "options": {}
+      },
+      "webhookId": "26000000-91a2-49fe-abad-000000000008"
+    },
+    {
+      "id": "26000000-91a2-49fe-abad-000000000002",
+      "name": "Сопоставить в PostgreSQL",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        270,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8080/match",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "26000000-91a2-49fe-abad-000000000003",
+      "name": "Есть расхождения?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.4,
+      "position": [
+        550,
+        0
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "01eb3fb3-1152-4d88-a0cc-8640ab1ea419",
+              "leftValue": "={{ $json.manual }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "26000000-91a2-49fe-abad-000000000004",
+      "name": "Сформировать очередь и уведомление",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        850,
+        -102
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8080/review",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    },
+    {
+      "id": "26000000-91a2-49fe-abad-000000000005",
+      "name": "Закрыть без замечаний",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        850,
+        102
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://api:8080/clear",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json }}",
+        "options": {
+          "timeout": 30000
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Выписка и счета": {
+      "main": [
+        [
+          {
+            "node": "Сопоставить в PostgreSQL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Сопоставить в PostgreSQL": {
+      "main": [
+        [
+          {
+            "node": "Есть расхождения?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Есть расхождения?": {
+      "main": [
+        [
+          {
+            "node": "Сформировать очередь и уведомление",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Закрыть без замечаний",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

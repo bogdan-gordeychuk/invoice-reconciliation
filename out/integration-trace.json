@@ -1,0 +1,90 @@
+{
+  "odata": {
+    "entity": "/accounting/odata/standard.odata/Document_СчетНаОплатуПокупателю",
+    "pages": [
+      {
+        "skip": 0,
+        "rows": 500
+      },
+      {
+        "skip": 500,
+        "rows": 500
+      },
+      {
+        "skip": 1000,
+        "rows": 0
+      }
+    ],
+    "invoice": {
+      "Number": "INV-00003",
+      "Контрагент_Key": "C-0188",
+      "СуммаДокумента": "37583.53"
+    }
+  },
+  "bank_transfers": [
+    {
+      "tx": "TX-00004",
+      "invoice": "INV-00003",
+      "payer": "C-0188",
+      "paid_kop": "3758353"
+    },
+    {
+      "tx": "TX-00003",
+      "invoice": "INV-00003",
+      "payer": "C-0188",
+      "paid_kop": "3758353"
+    }
+  ],
+  "workflow": {
+    "batch": "cd57f42c4053ad97e796a3cd1bae274516627bfe0272ee5d8d81dd9de75964f8",
+    "manual": 92,
+    "auto": 920,
+    "replay": true,
+    "invoices": 1000,
+    "payments": 1000,
+    "repeated": 0,
+    "counts": {
+      "under": 20,
+      "payer": 8,
+      "over": 10,
+      "split": 20,
+      "double": 5,
+      "missing": 37,
+      "unknown": 7,
+      "no_ref": 5,
+      "exact": 900
+    },
+    "branch": "review",
+    "new_notice": false
+  },
+  "sheets": {
+    "target": "Очередь · демо",
+    "rows": 92,
+    "header": [
+      "Задача",
+      "Счёт",
+      "Клиент",
+      "Плательщик",
+      "Начислено, ₽",
+      "Поступило, ₽",
+      "Поступило минус начислено, ₽",
+      "Операции",
+      "Причина",
+      "Следующий шаг",
+      "ID пакета"
+    ],
+    "case": [
+      "INV-00003",
+      "INV-00003",
+      "C-0188",
+      "C-0188",
+      "37583,53",
+      "75167,06",
+      "37583,53",
+      "TX-00003, TX-00004",
+      "Двойная оплата",
+      "Сопоставить два банковских ID, проверить возврат",
+      "cd57f42c4053ad97e796a3cd1bae274516627bfe0272ee5d8d81dd9de75964f8"
+    ]
+  }
+}

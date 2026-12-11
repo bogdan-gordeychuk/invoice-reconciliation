@@ -1,0 +1,103 @@
+{
+  "primary": {
+    "batch": "cd57f42c4053ad97e796a3cd1bae274516627bfe0272ee5d8d81dd9de75964f8",
+    "manual": 92,
+    "auto": 920,
+    "replay": false,
+    "invoices": 1000,
+    "payments": 1000,
+    "repeated": 0,
+    "counts": {
+      "double": 5,
+      "exact": 900,
+      "missing": 37,
+      "no_ref": 5,
+      "over": 10,
+      "payer": 8,
+      "split": 20,
+      "under": 20,
+      "unknown": 7
+    },
+    "branch": "review",
+    "new_notice": true
+  },
+  "scenarios": {
+    "clean": {
+      "batch": "8bd33367397cece0e20da0e747de78e324f754d60615a57370f51e7bde3cbe6f",
+      "manual": 0,
+      "auto": 1000,
+      "replay": false,
+      "invoices": 1000,
+      "payments": 1000,
+      "repeated": 0,
+      "counts": {
+        "exact": 1000
+      },
+      "branch": "clear",
+      "new_notice": true
+    },
+    "stress": {
+      "batch": "07e9c723441076f87d9e6db334ec9f461c3d8a918881310c347aaeb90251e6bb",
+      "manual": 184,
+      "auto": 840,
+      "replay": false,
+      "invoices": 1000,
+      "payments": 1000,
+      "repeated": 0,
+      "counts": {
+        "under": 40,
+        "payer": 16,
+        "over": 20,
+        "split": 40,
+        "double": 10,
+        "missing": 74,
+        "unknown": 14,
+        "no_ref": 10,
+        "exact": 800
+      },
+      "branch": "review",
+      "new_notice": true
+    }
+  },
+  "timings": [
+    627.406,
+    500.775,
+    515.716,
+    495.443,
+    892.354,
+    5486.713,
+    899.387,
+    483.208,
+    723.441,
+    626.423,
+    480.329,
+    584.735,
+    512.706,
+    831.745,
+    619.986,
+    461.134,
+    460.595,
+    816.052,
+    440.53,
+    470.05
+  ],
+  "warmup": 634.752,
+  "median": 550.226,
+  "p95": 899.387,
+  "min": 440.53,
+  "max": 5486.713,
+  "seed": 20261211,
+  "n": 20,
+  "postgres": "16.16",
+  "python": "3.12.16",
+  "psycopg": "3.3.10",
+  "checks": {
+    "decisions_per_run": 1012,
+    "manual_payment_ids": 60,
+    "paid_kop": 2496676745,
+    "repeat_new_notices": 0,
+    "reordered_new_notices": 0,
+    "duplicate_rows_ignored": 1,
+    "conflict_http_status": 400
+  }
+}

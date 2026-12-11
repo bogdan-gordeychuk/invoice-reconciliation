@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Сверка счетов и платежей · Богдан Гордейчук</title>
+<style>
+*{box-sizing:border-box}
+:root{--green:#066451;--ink:#142f32;--mute:#53686d;--rule:#dbe3df;--amber:#a44412}
+body{margin:0;background:#f3f6f4;color:var(--ink);font:15px/1.52 "Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1224px;margin:auto;padding:0 4% 36px}
+header,.flex,nav,.controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{padding:22px 0;border-bottom:1px solid var(--rule);font-weight:600}
+header b{display:inline-flex;gap:10px;align-items:center;letter-spacing:.02em}
+svg{vertical-align:middle}
+small,footer,.muted{font-size:13px;color:var(--mute)}
+header small{padding:4px 11px;background:#e3ebe6;border-radius:20px}
+h1{font-size:clamp(27px,4vw,39px);line-height:1.12;letter-spacing:-.035em;margin:27px 0 8px}
+h2{font-size:21px;letter-spacing:-.025em;margin:0}
+h3{font-size:16px;margin:0 0 6px}p{margin:6px 0 13px}
+.card{background:#fff;border-radius:15px;border:1px solid var(--rule);margin:18px 0;padding:21px 24px;overflow:hidden}
+.metrics{display:grid;grid-template-columns:1.22fr 1fr 1fr;gap:22px}
+.metrics>div+div{border-left:1px solid var(--rule);padding-left:25px}
+.num{font-weight:650;font-size:36px;line-height:1.32;letter-spacing:-.035em;color:var(--green)}
+.num span{font-size:20px;font-weight:500;letter-spacing:0}
+#queueStat{color:var(--amber)}
+.track{margin-top:10px;background:#f6d1ac;height:8px;border-radius:6px;overflow:hidden}
+.track div{height:100%;background:#09816a}
+button,select,input{font:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid #cbd7d2;padding:9px 12px;border-radius:8px;cursor:pointer;max-width:100%}
+input{cursor:text;min-width:180px;flex:1}
+button:hover{background:#edf5ef}button:disabled{opacity:.42;cursor:default}button:focus-visible,input:focus,select:focus{outline:2px solid #0b846e;outline-offset:2px}
+button.primary,button.active{background:var(--green);color:white;border-color:var(--green)}
+nav{justify-content:start;gap:4px}nav button{border:0;background:transparent;font-weight:600}
+.controls{margin:18px 0 13px;gap:8px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:14px}
+th{font-size:12px;font-weight:600;color:var(--mute);background:#f1f6f4}
+td,th{text-align:left;padding:11px 10px;border-bottom:1px solid #e3eae7}
+.right{text-align:right}.mono{font:13px Consolas,monospace}
+summary{cursor:pointer;color:var(--green);font-weight:600}
+.status{padding:4px 8px;font-size:13px;background:#fff0e3;color:#923c0c;border-radius:6px;display:inline-block}
+.good{background:#e2f5ed;color:var(--green)}
+.tableBtn{border:0;color:var(--green);font-weight:600;padding:3px 8px}
+.detail{white-space:normal;background:#f3f9f6;font-size:14px;padding:14px}
+#pagination{margin-top:13px}.pager{display:flex;gap:6px}
+.plot{display:flex;align-items:end;gap:6px;height:155px;margin:18px 0 8px;border-bottom:1px solid #c5d3ce}
+.bar{flex:1;min-width:7px;text-align:center;background:#13846e;position:relative;border-radius:4px 4px 0 0}
+.bar span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:11px}
+.grid{display:grid;gap:22px;grid-template-columns:1fr 1fr}
+footer{margin-top:22px}
+@media(max-width:760px){main{padding:0 12px 22px}.metrics,.grid{grid-template-columns:1fr;gap:12px}.metrics>div+div{padding:12px 0 0;border:0;border-top:1px solid var(--rule)}.card{padding:16px 14px}.num{font-size:31px}.controls>*{width:100%}.plot{gap:3px}.bar span{display:none}nav button{padding:8px}header{padding:14px 0}.scroll{padding-bottom:7px}}
+.steps{padding-left:22px}.steps li{padding:10px 0;border-bottom:1px solid var(--rule)}pre{overflow:auto;background:#f1f6f4;border-radius:8px;padding:12px;font-size:13px}a{color:var(--green)}
+</style>
+<main>
+<header><b><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="8" fill="#066451"/><path d="M6 10h11M6 15h6M6 20h5M14 17l3 3 7-9" fill="none" stroke="white" stroke-linecap="round" stroke-width="2"/></svg>Богдан Гордейчук</b><small>Демо на синтетических данных</small></header>
+<h1>Сверка счетов и платежей</h1>
+<p id="intro"></p>
+<section class="card metrics">
+<div><div>Счетов закрыто автоматически</div><div class="num" id="autoStat"></div><div class="track"><div id="fill"></div></div></div>
+<div><div>Задач на проверку</div><div class="num" id="queueStat"></div><div class="muted" id="breakdown"></div></div>
+<div><div>Медиана на пакет</div><div class="num" id="timing"></div><div class="muted" id="tail"></div></div>
+</section>
+<nav aria-label="Разделы"><button class="active" data-tab="review">К проверке</button><button data-tab="auto">Закрыто</button><button data-tab="integration">Путь данных</button><button data-tab="proof">Как измеряли</button></nav>
+<section class="card" id="registry">
+<div class="flex"><h2 id="listTitle"></h2><button class="primary" id="download">Скачать выборку CSV</button></div>
+<div class="controls"><select id="reason" aria-label="Причина"></select><input type="search" id="query" placeholder="Счёт, клиент или платёж" aria-label="Поиск по идентификатору"></div>
+<div class="scroll"><table><thead><tr><th>Счёт или платёж</th><th>Результат</th><th class="right">Счёт, ₽</th><th class="right">Оплата, ₽</th><th class="right">Разница, ₽</th><th>Проверка</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div id="pagination" class="flex"><span class="muted" id="counter"></span><div class="pager"><button id="prev">Назад</button><button id="next">Дальше</button></div></div>
+</section>
+<section id="proof" hidden>
+<div class="card"><h2>Полный цикл сверки</h2><p>Два CSV поступают в n8n. Python проверяет формат и идентификаторы. PostgreSQL сопоставляет платежи по номеру счёта, плательщику и сумме. n8n выбирает ветку по числу исключений. Сервис сохраняет очередь CSV и одно локальное уведомление в базе.</p>
+<div class="grid"><div><h3>Правило закрытия</h3>Есть счёт, все переводы от ожидаемого клиента, их сумма точно совпадает с начислением. Суммы хранятся в целых копейках. Сумма без номера счёта не даёт права на автоматическое закрытие.</div><div><h3>Защита от повторов</h3>Два одинаковых банковских ID с одними реквизитами считаются одной операцией. Разные суммы под одним ID останавливают импорт. Два разных ID с полной оплатой одного счёта попадают на проверку.</div></div>
+</div>
+<div class="card"><h2>Время каждого запуска, мс</h2><div class="plot" id="plot"></div><p id="distribution"></p><div class="muted" id="method"></div></div>
+<div class="card"><h2>Как меняется ручная очередь</h2><p>В каждом пакете 1 000 счетов и 1 000 уникальных банковских переводов. Число и типы отклонений заданы при генерации.</p>
+<div class="scroll"><table><thead><tr><th>Сценарий</th><th>Закрыто</th><th>Спорные счета</th><th>Платежи без пары</th><th>Задач</th></tr></thead><tbody id="scenarios"></tbody></table></div>
+<p id="prooftext"></p><small>Это результат на синтетических данных. Доля автосверки зависит от качества выписки. Время ручной проверки и экономию в рублях здесь не измеряли.</small></div>
+</section>
+<section class="card" id="integration" hidden>
+<h2>Как запись проходит весь процесс</h2>
+<p>Пример из сохранённого прогона. Откройте каждый шаг, чтобы увидеть входные данные, правило и результат на одном счёте.</p>
+<ol class="steps">
+<li><details open><summary>1С OData · получить счета</summary><p>Python читает документ счёта страницами, забирает номер, клиента и начисление. Идентификаторы приводятся к общему формату, сумма переводится в целые копейки.</p><pre id="traceOdata"></pre></details></li>
+<li><details open><summary>Банковская выписка · загрузить переводы</summary><p>У каждого перевода в CSV свой банковский ID. Python передаёт в n8n две выгрузки одним запросом.</p><pre id="traceBank"></pre></details></li>
+<li><details open><summary>n8n и PostgreSQL · проверить оплату</summary><p>Webhook передаёт данные в Python, который атомарно загружает пакет и сохраняет решения SQL. Для совпадения нужны номер счёта, клиент и точная сумма. На ветке с расхождениями n8n возвращает номер пакета и размер очереди.</p><pre id="traceSql"></pre></details></li>
+<li><details open><summary>Google Таблицы · передать очередь оператору</summary><p>Адаптер передаёт только исключения через <code>spreadsheets.batchUpdate</code>. Обновление целой области убирает устаревшие строки. ID пакета связывает результат с исходным прогоном.</p><pre id="traceSheets"></pre></details></li>
+</ol>
+<p><strong>Что проверено.</strong> Синтетическая выгрузка с интерфейсом 1С OData, настоящий локальный workflow n8n и PostgreSQL. Тот же запрос был отправлен в Google Sheets API. Обратное чтение подтвердило все 92 исключения и очистку старой строки.</p>
+<p class="muted">Для подключения к своей 1С нужны опубликованный OData, права на чтение и карта полей конфигурации. Исходные сроки замера на вкладке «Как измеряли» относятся к обработке внутри n8n, Python и PostgreSQL.</p>
+<p><a href="https://github.com/bogdan-gordeychuk/invoice-reconciliation#readme">Исходники и команда запуска</a> · <a href="https://github.com/bogdan-gordeychuk/invoice-reconciliation/blob/main/workflow.json">Workflow n8n</a> · <a href="https://github.com/bogdan-gordeychuk/invoice-reconciliation/blob/main/integrations.py">Адаптеры</a> · <a href="https://github.com/bogdan-gordeychuk/invoice-reconciliation/blob/main/match.sql">SQL-сверка</a></p>
+</section>
+<script id="integrationTrace" type="application/json">null</script>
+<footer>Локальный отчёт · n8n 3.5.6 · <span id="versions"></span> · Данные хранятся в файле. Изменений в учётных системах нет.</footer>
+</main>
+<script id="payload" type="application/json">__REPORT_DATA__</script>
+<script>
+const el=id=>document.getElementById(id)
+const {metrics:m,cases,reasons}=JSON.parse(el('payload').textContent)
+const p=m.primary, auto=r=>['exact','split'].includes(r.reason)
+const n=(x,d=0)=>x.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d})
+const money=v=>v===null?'—':n(v/100,2), diff=r=>r.due===null?null:r.paid-r.due
+const unlinked=x=>(x.counts.unknown||0)+(x.counts.no_ref||0)
+el('intro').textContent='1 000 счетов и 1 000 переводов. В очереди только те случаи, где нужно решение человека.'
+el('autoStat').innerHTML=n(p.auto)+' <span>из 1 000 · '+n(100*p.auto/p.invoices)+'%</span>'
+el('fill').style.width=(p.auto*100/p.invoices)+'%'
+el('queueStat').textContent=p.manual
+el('breakdown').textContent=(p.invoices-p.auto)+' счетов и '+unlinked(p)+' платежей без пары'
+el('timing').textContent=n(m.median/1000,3)+' с'
+el('tail').textContent=m.n+' запусков · p95 '+n(m.p95/1000,3)+' с'
+el('versions').textContent='Python '+m.python+' · PostgreSQL '+m.postgres
+el('plot').innerHTML=m.timings.map((x,i)=>'<div class="bar" title="Запуск '+(i+1)+' · '+n(x,3)+' мс" style="height:'+x/m.max*85+'%;background:'+(x>=m.p95?'#b96123':'#13846e')+'"><span>'+n(x)+'</span></div>').join('')
+el('distribution').textContent='Минимум '+n(m.min,1)+' мс · медиана '+n(m.median,1)+' мс · p95 '+n(m.p95,1)+' мс · максимум '+n(m.max,1)+' мс.'
+el('method').textContent='От отправки HTTP-запроса в n8n до чтения полного ответа. Один прогрев ('+n(m.warmup,1)+' мс) исключён. В каждом запуске меняются суммы, порядок и клиенты. Замер включает запись в базу и CSV. Подготовка данных, запуск Docker, контроль результатов и сборка этой страницы вне таймера.'
+el('scenarios').innerHTML=[['Без отклонений',m.scenarios.clean],['Основной',p],['Удвоено число отклонений',m.scenarios.stress]].map(([k,s])=>'<tr>'+[k,s.auto,s.invoices-s.auto,unlinked(s),s.manual].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')
+el('prooftext').textContent='По каждому из '+n(m.checks.decisions_per_run)+' решений основного пакета проверены причина и сумма. Все 1 000 переводов учтены по одному разу. Повтор пакета, изменение порядка и копия строки не создали новых уведомлений.'
+let tab='review', page=0, selection=[], perPage=10
+const group=()=>cases.filter(r=>auto(r)===(tab==='auto'))
+function changeTab(t){
+ tab=t;page=0;el('registry').hidden=t==='proof'||t==='integration';el('proof').hidden=t!=='proof';el('integration').hidden=t!=='integration'
+ document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===t);b.setAttribute('aria-pressed',b.dataset.tab===t)})
+ if(t==='proof'||t==='integration')return
+ el('listTitle').textContent=tab==='review'?'Очередь оператора':'Счета с подтверждённой оплатой'
+ el('query').value=''
+ el('reason').replaceChildren(new Option('Все причины · '+group().length,''))
+ for(const [key,[label]] of Object.entries(reasons)){
+   const count=group().filter(r=>r.reason===key).length
+   if(count)el('reason').add(new Option(label+' · '+count,key))
+ }
+ draw()
+}
+function draw(){
+ const q=el('query').value.trim().toUpperCase(), reason=el('reason').value
+ selection=group().filter(r=>(!reason||r.reason===reason)&&[r.case_id,r.ref,r.customer,r.payer,...r.operations].join(' ').includes(q))
+ const start=page*perPage, shown=selection.slice(start,start+perPage)
+ el('rows').innerHTML=shown.map((r,i)=>'<tr><td class="mono">'+r.case_id+'</td><td><span class="status '+(auto(r)?'good':'')+'">'+reasons[r.reason][0]+'</span></td>'+
+ [r.due,r.paid,diff(r)].map(x=>'<td class="right">'+money(x)+'</td>').join('')+'<td><button class="tableBtn" aria-expanded="false">Детали</button></td></tr>'+
+ '<tr hidden><td class="detail" colspan="6"><b>'+reasons[r.reason][1]+'</b><br>Клиент по счёту '+(r.customer||'не найден')+' · Плательщик '+(r.payer||'не указан')+' · Номер в выписке '+(r.operations.length&&r.ref?r.ref:'—')+' · Платежи '+(r.operations.join(', ')||'не поступали')+'</td></tr>').join('')||'<tr><td colspan="6">Ничего не найдено. Смените фильтр или запрос.</td></tr>'
+ el('counter').textContent=selection.length?(start+1)+'–'+(start+shown.length)+' из '+selection.length:'0 записей'
+ el('prev').disabled=!page;el('next').disabled=start+perPage>=selection.length;el('download').disabled=!selection.length
+}
+el('rows').onclick=e=>{if(!e.target.matches('button'))return;const row=e.target.closest('tr').nextElementSibling;row.hidden=!row.hidden;e.target.textContent=row.hidden?'Детали':'Скрыть';e.target.setAttribute('aria-expanded',!row.hidden)}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>changeTab(b.dataset.tab))
+el('reason').onchange=el('query').oninput=()=>{page=0;draw()}
+el('prev').onclick=()=>{page--;draw()};el('next').onclick=()=>{page++;draw()}
+el('download').onclick=()=>{
+ const lines=[['Задача','Счёт','Клиент','Плательщик','Начислено, коп.','Поступило, коп.','Операции','Причина','Действие'],...selection.map(r=>[r.case_id,r.ref,r.customer,r.payer,r.due,r.paid,r.operations.join(', '),...reasons[r.reason]])]
+ const url=URL.createObjectURL(new Blob(['\ufeff'+lines.map(l=>l.join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
+ const a=document.createElement('a');a.href=url;a.download=tab+'-selection.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+}
+const trace = JSON.parse(el('integrationTrace').textContent)
+if(trace){
+ el('traceOdata').textContent = JSON.stringify({entity:decodeURI(trace.odata.entity), batches:trace.odata.pages, invoice:trace.odata.invoice},null,2)
+ el('traceBank').textContent = JSON.stringify(trace.bank_transfers,null,2)
+ const r=cases.find(x=>x.case_id===trace.odata.invoice.Number)
+ el('traceSql').textContent = JSON.stringify({decision:reasons[r.reason][0], due_kop:r.due, paid_kop:r.paid, auto_in_batch:p.auto, review_in_batch:p.manual},null,2)
+ el('traceSheets').textContent = trace.sheets.header.map((name,i)=>name+' · '+trace.sheets.case[i]).join('\n')
+}
+changeTab('review')
+</script></html>
