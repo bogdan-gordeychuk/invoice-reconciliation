@@ -8,7 +8,7 @@ import json
 import os
 from pathlib import Path
 import re
-from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, quote, urlencode, urljoin, urlsplit, urlunsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
@@ -44,6 +44,7 @@ def invoices_csv(url, fields, maps, auth=None):
     """Use server continuation when present, otherwise ordered $skip / $top."""
     limit = 500
     origin = urlsplit(url)
+    origin = origin._replace(path=quote(origin.path, safe='/%-._~()'))
     if origin.scheme != 'https' and origin.hostname not in ('127.0.0.1', 'localhost'):
         raise ValueError('1C OData requires HTTPS except for the local test')
     if not origin.hostname or origin.username or origin.password or origin.fragment:
@@ -108,7 +109,7 @@ def reconcile_snapshot(invoices, payments_path, webhook, out, book, tab, google_
     if count != result['manual']:
         raise ValueError('Queue length differs from the reconciliation result')
     if book:
-        if not re.fullmatch(r'[A-Za-z0-9_-]+', book) or not token:
+        if tab < 0 or not re.fullmatch(r'[A-Za-z0-9_-]+', book) or not token:
             raise ValueError('Spreadsheet ID and OAuth token are required')
         request_json(f'{google_root}/v4/spreadsheets/{book}:batchUpdate', request,
                      {'Authorization': 'Bearer ' + token})
